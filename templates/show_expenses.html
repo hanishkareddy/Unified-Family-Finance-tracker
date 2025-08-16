@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expenses</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .text-black {
+            color: black; /* New class for black text */
+        }
+        nav {
+            padding: 30px;
+            background-color: #1565c0;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        nav li {
+            margin-left: 2.5rem;
+            margin-right: 2.5rem;
+            color: #fff;
+        }
+        nav li a {
+            text-decoration: none;
+            color: white;
+        }
+        nav li a:hover {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        body {
+            background-color: #e3f2fd;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .thead {
+            background-color: #1565c0;
+            color: white;
+        }
+        .table tbody tr:nth-child(even) {
+            background-color: #f0f0f0;
+        }
+        .table th, .table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .btn {
+            background-color: #ff9800; /* Orange */
+            border-color: #ff9800;
+        }
+        input[type="date"] {
+            margin: 0 10px;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        .form-group {
+            min-width: 150px;
+            flex: 1;
+            position: relative;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .form-group input[type="range"] {
+            position: absolute;
+            width: 100%;
+            -webkit-appearance: none;
+            background: transparent;
+            pointer-events: none;
+        }
+        .form-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            pointer-events: all;
+            height: 16px;
+            width: 16px;
+            background: #007bff;
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+        }
+        .form-group input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            pointer-events: none;
+        }
+        #amountDisplay {
+            margin-top: 5px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #333;
+        }
+        .quick-filters a {
+            margin-right: 10px;
+        }
+        @media (max-width: 768px) {
+            .filters {
+                justify-content: center;
+                gap: 10px;
+            }
+            .form-group {
+                flex: none;
+                width: 100%;
+            }
+            .quick-filters {
+                justify-content: center;
+            }
+        }
+        .quick-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .card {
+            border-left: 5px solid #ff9800;
+            border-bottom: 5px solid #ff9800;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            width: 23%;
+            background-color: white;
+            box-sizing: border-box;
+        }
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .card .value {
+            font-size: 18px;
+            font-weight: normal;
+            margin-top: 10px;
+        }
+        @media (max-width: 768px) {
+            .card {
+                width: 48%;
+            }
+        }
+        @media (max-width: 480px) {
+            .card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/navigationbar">Home</a></li>
+            <li><a href="/show_expenses" class="active">Expenses Management</a></li>
+            <li><a href="budgethome">Budget Management</a></li>
+            <li><a href="savings_goals">Savings Goals Management</a></li>
+            <li><a href="mod5sprint2">Report Visualization</a></li>
+        </ul>
+    </nav>
+    <div class="container mt-5">
+        <h2 class="text-center" style="color: #000000;">Expenses</h2>
+        <div class="text-center mb-3">
+            <a href="/add_expenses" class="btn btn-primary">Add New Expense</a>
+        </div>
+        <div class="header mb-3">
+            <form method="GET" action="{{ url_for('show_expenses') }}" style="margin: 0;">
+                <div class="filters d-flex justify-content-between align-items-center flex-wrap">
+                    <!-- Month Filter -->
+<div class="form-group">
+    <label for="month" class="text-black small" style="color: #000000; font-weight: bold;">Month:</label>
+    <select id="month" name="month" class="form-control form-control-sm" onchange="this.form.submit()">
+        <option value="">All</option>
+        {% for month in months %}
+            <option value="{{ month }}" {% if selected_month == month %}selected{% endif %}>
+                {{ month }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+
+<!-- Start Date Filter -->
+<div class="form-group">
+    <label for="start_date" class="text-black small" style="color: #000000; font-weight: bold;">Start Date:</label>
+    <input type="date" id="start_date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm" onchange="this.form.submit()">
+</div>
+
+<!-- End Date Filter -->
+<div class="form-group">
+    <label for="end_date" class="text-black small" style="color: #000000; font-weight: bold;">End Date:</label>
+    <input type="date" id="end_date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm" onchange="this.form.submit()">
+</div>
+
+<!-- Category Filter -->
+<div class="form-group">
+    <label for="category" class="text-black small" style="color: #000000; font-weight: bold;">Category:</label>
+    <select name="category" id="category" class="form-control form-control-sm" onchange="this.form.submit()">
+        <option value="">All</option>
+        {% for category in user_categories %}
+            <option value="{{ category.category_id }}" {% if category.category_id == selected_category %}selected{% endif %}>
+                {{ category.category_name }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+
+<!-- Amount Range Filter -->
+<div class="form-group">
+    <label for="amountRange" class="text-black small" style="color: #000000; font-weight: bold;">Amount Range:</label>
+    <div>
+        <input type="range" id="minAmountRange" class="form-range form-control-sm" min="{{ min_amount }}" max="{{ max_amount }}" step="5" value="{{ min_amount }}" onchange="updateAmountDisplay()">
+        <input type="range" id="maxAmountRange" class="form-range form-control-sm" min="{{ min_amount }}" max="{{ max_amount }}" step="5" value="{{ max_amount }}" onchange="updateAmountDisplay()">
+    </div>
+    <div id="amountDisplay" class="text-black small mt-4" style="color: #000000; font-weight: bold;">
+        <span id="minAmountDisplay">₹{{ min_amount }}</span> - <span id="maxAmountDisplay">₹{{ max_amount }}</span>
+    </div>
+</div>
+                    <!-- Quick Filters -->
+                    <div class="quick-filters d-flex align-items-center">
+                        <a href="{{ url_for('show_expenses', time_period='last_10_days', category=selected_category) }}" 
+                           class="btn btn-sm {% if selected_time_period == 'last_10_days' %}btn-primary{% else %}btn-secondary{% endif %} me-2">
+                            Last 10 Days
+                        </a>
+                        <a href="{{ url_for('show_expenses', time_period='1_month', category=selected_category) }}" 
+                           class="btn btn-sm {% if selected_time_period == '1_month' %}btn-primary{% else %}btn-secondary{% endif %} me-2">
+                            Last 1 Month
+                        </a>
+                        <a href="{{ url_for('show_expenses', time_period='3_months', category=selected_category) }}" 
+                           class="btn btn-sm {% if selected_time_period == '3_months' %}btn-primary{% else %}btn-secondary{% endif %} me-2">
+                            Last 3 Months
+                        </a>
+                    </div>
+                    <!-- Clear Filters Button -->
+                    <div>
+                        <a href="{{ url_for('show_expenses') }}" class="btn btn-warning btn-sm">Clear Filters</a>
+                    </div>
+                </div>
+            </form>
+        </div>        
+
+        <!-- Quick Stats Section -->
+        <div class="quick-stats">
+            <div class="card">
+                <h3>Total Spent</h3>
+                <p class="value">₹{{ total_spent | round(2) }}</p>
+            </div>
+            <div class="card">
+                <h3>Number of Expenses</h3>
+                <p class="value">{{ num_expenses }}</p>
+            </div>
+            <div class="card">
+                <h3>Average Expense</h3>
+                <p class="value">₹{{ avg_expense | round(2) }}</p>
+            </div>
+            <div class="card">
+                <h3>Highest Spent Category</h3>
+                <p class="value">{{ highest_spent_category_name }}</p>
+                <p class="value">₹{{ highest_spent_category_total | round(2) }}</p>
+            </div>
+        </div>
+        
+        <table class="table table-bordered table-striped">
+            <thead class="thead">
+                <tr>
+                    <th>Expense</th>
+                    <th>User Name</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Receipt</th>
+                    <th>Edit</th>
+                    <th>Add Amount</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr class="expense-row">
+                    <td>{{ expense.ExpenseID }}</td>
+                    <td>{{ expense.name }}</td>
+                    <td>{{ expense.category_name }}</td>
+                    <td>{{ expense.amount }}</td>
+                    <td>{{ expense.expensedesc }}</td>
+                    <td>{{ expense.expensedate }}</td>
+                    <td>{{ expense.expensetime }}</td>
+                    <td>{{ expense.receiptpath }}</td>
+                    <td>
+                        <a href="/edit_expenses/{{ expense.ExpenseID }}" class="btn btn-warning">Edit</a>
+                    </td>
+                    <td>
+                        <button class="btn btn-primary btn-sm add-amount-btn" 
+                                data-id="{{ expense.ExpenseID }}" 
+                                data-amount="{{ expense.amount }}">
+                            Add Amount
+                        </button>
+                    </td>
+                    <td>
+                        <form action="{{ url_for('delete_expense', ExpenseID=expense.ExpenseID) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-danger" onclick="return confirmDelete();">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not expenses %}
+                <tr>
+                    <td colspan="10" class="text-center" style="background-color: #d1b1c6; color: #000000;">No expenses to display</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add Amount Modal -->
+    <div class="modal fade" id="addAmountModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Amount</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addAmountForm">
+                        <input type="hidden" id="expenseId" name="expenseId">
+                        <div class="mb-3">
+                            <label for="currentAmount" class="form-label">Current Amount</label>
+                            <input type="text" id="currentAmount" class="form-control" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="addedAmount" class="form-label">Amount to Add</label>
+                            <input type="number" id="addedAmount" name="addedAmount" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-success">Submit</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Show modal on button click
+            $(".add-amount-btn").click(function () {
+                const expenseId = $(this).data("id");
+                const currentAmount = $(this).data("amount");
+
+                $("#expenseId").val(expenseId);
+                $("#currentAmount").val(currentAmount);
+                $("#addAmountModal").modal("show");
+            });
+
+            // Handle form submission
+            $("#addAmountForm").submit(function (e) {
+                e.preventDefault();
+                const expenseId = $("#expenseId").val();
+                const addedAmount = $("#addedAmount").val();
+
+                $.ajax({
+                    url: "/add_amount_to_expenses",
+                    type: "POST",
+                    data: JSON.stringify({ ExpenseID: expenseId, addedAmount: addedAmount }),
+                    contentType: "application/json",
+                    success: function (response) {
+                        alert("Amount added successfully!");
+                        location.reload();
+                    },
+                    error: function (xhr, status, error) {
+                        alert("Error: " + xhr.responseText);
+                    }
+                });
+            });
+        });
+
+        // Update displayed amounts based on slider values
+        function updateAmountDisplay() {
+            var minSlider = document.getElementById("minAmountRange");
+            var maxSlider = document.getElementById("maxAmountRange");
+            var minAmountDisplay = document.getElementById("minAmountDisplay");
+            var maxAmountDisplay = document.getElementById("maxAmountDisplay");
+
+            // Set the displayed values
+            minAmountDisplay.textContent = "₹" + minSlider.value;
+            maxAmountDisplay.textContent = "₹" + maxSlider.value;
+
+            // Ensure the minimum slider value is always less than or equal to the maximum slider value
+            if (parseFloat(minSlider.value) > parseFloat(maxSlider.value)) {
+                maxSlider.value = minSlider.value; // Set max slider to min slider value
+                maxAmountDisplay.textContent = "₹" + maxSlider.value; // Update displayed max amount
+            }
+
+            // Filter the table based on selected amount range
+            filterExpensesByAmount(minSlider.value, maxSlider.value);
+        }
+
+        // Filter expenses based on the selected amount range
+        function filterExpensesByAmount(minAmount, maxAmount) {
+            var rows = document.querySelectorAll('.expense-row');
+
+            rows.forEach(row => {
+                var amountCell = row.cells[3]; // Assuming amount is in the 4th column
+                var amount = parseFloat(amountCell.innerText);
+
+                // Show or hide rows based on the range
+                if (amount >= minAmount && amount <= maxAmount) {
+                    row.style.display = ""; // Show row
+                } else {
+                    row.style.display = "none"; // Hide row
+                }
+            });
+        }
+
+        function confirmDelete() {
+            // Show a confirmation dialog
+            var userConfirmed = window.confirm("Are you sure you want to delete this expense?");
+            // If user confirms, submit the form, otherwise cancel it
+            return userConfirmed;
+        }
+    </script>
+</body>
+</html>
